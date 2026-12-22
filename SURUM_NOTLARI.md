@@ -1,5 +1,8 @@
 # Sürüm Notları
 
+## v1.3.2 (22.12.2026)
+- **Arka Plan Rengi Değiştirme:** Hem masaüstü uygulamasında hem de web formunda `Dark Cloud`, `Gece Mavisi`, `Zümrüt Koyu`, `Bordo Koyu` ve `Açık Tema` arka plan seçenekleri eklendi.
+
 ## v1.3.1 (22.12.2026)
 - **Yazı Fontu ve Boyutu Ayarı:** Hem Avalonia masaüstü uygulamasında hem de GitHub Pages web formunda (`docs/index.html`) yazı tipi (`Varsayılan`, `Monospace`, `Serif`, `Sans-Serif`) ve yazı boyutu (`12`–`22`) seçimi eklendi.
 

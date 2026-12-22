@@ -16,9 +16,24 @@
         <Border Grid.Column="0" Background="#161B22" BorderBrush="#30363D" BorderThickness="1" CornerRadius="8" Padding="16">
             <Grid RowDefinitions="Auto, Auto, Auto, *, Auto, Auto" RowSpacing="10">
                 <StackPanel Grid.Row="0" Spacing="4">
-                    <Grid ColumnDefinitions="*, Auto">
+                    <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="8">
                         <TextBlock Grid.Column="0" Text="Yeni Günlük Notu" FontSize="20" FontWeight="Bold" Foreground="#F0F6FC"/>
-                        <Border Grid.Column="1" Background="#21262D" BorderBrush="#30363D" BorderThickness="1" CornerRadius="12" Padding="10,4" VerticalAlignment="Center">
+                        <ComboBox Grid.Column="1"
+                                  x:Name="CmbArkaPlan"
+                                  SelectedIndex="0"
+                                  SelectionChanged="ArkaPlan_Changed"
+                                  Background="#21262D"
+                                  Foreground="#E6EDF3"
+                                  BorderBrush="#30363D"
+                                  FontSize="11"
+                                  Width="115">
+                            <ComboBoxItem Content="Dark Cloud"/>
+                            <ComboBoxItem Content="Gece Mavisi"/>
+                            <ComboBoxItem Content="Zümrüt Koyu"/>
+                            <ComboBoxItem Content="Bordo Koyu"/>
+                            <ComboBoxItem Content="Açık Tema"/>
+                        </ComboBox>
+                        <Border Grid.Column="2" Background="#21262D" BorderBrush="#30363D" BorderThickness="1" CornerRadius="12" Padding="10,4" VerticalAlignment="Center">
                             <TextBlock Text="☁ Dark Cloud" FontSize="11" FontWeight="SemiBold" Foreground="#58A6FF"/>
                         </Border>
                     </Grid>

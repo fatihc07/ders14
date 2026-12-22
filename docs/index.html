@@ -78,7 +78,16 @@
         <div class="card">
             <div class="header-row">
                 <h1>Yeni Günlük Notu</h1>
-                <span class="badge">☁ Dark Cloud</span>
+                <div class="row">
+                    <select id="selArkaPlan" title="Arka Plan Rengi">
+                        <option value="#0D1117">Dark Cloud</option>
+                        <option value="#0B192C">Gece Mavisi</option>
+                        <option value="#0B1F17">Zümrüt Koyu</option>
+                        <option value="#1F0D14">Bordo Koyu</option>
+                        <option value="#F6F8FA">Açık Tema</option>
+                    </select>
+                    <span class="badge">☁ Dark Cloud</span>
+                </div>
             </div>
             <div class="meta" id="txtTarih"></div>
             <div class="weather" id="txtKonumHava">Konum ve sıcaklık alınıyor...</div>
@@ -171,6 +180,11 @@
         const imgDetay = document.getElementById("imgDetay");
         const selFontTuru = document.getElementById("selFontTuru");
         const selFontBoyutu = document.getElementById("selFontBoyutu");
+        const selArkaPlan = document.getElementById("selArkaPlan");
+
+        selArkaPlan.onchange = () => {
+            document.body.style.background = selArkaPlan.value;
+        };
 
         function fontUygula() {
             txtIcerik.style.fontFamily = selFontTuru.value;
