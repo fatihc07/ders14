@@ -1,5 +1,12 @@
 # Sürüm Notları
 
+## v1.3.0 (22.12.2026)
+- **GitHub Pages Web Formu (`docs/index.html`):** C# Avalonia uygulamasının tüm özelliklerini (Dark Cloud tema, otomatik tarih, dinamik konum & sıcaklık, fotoğraf ekleme, favoriler, silme, 23:00 hatırlatma uyarısı) tarayıcıda çalıştıran statik web sürümü eklendi.
+- **Yayınlama Scripti (`pages_yayinla.sh`):** Web sürümünü tek komutla GitHub'a gönderen script eklendi.
+
+## v1.2.1 (22.12.2026)
+- **Günlük Silme:** Seçili günlüğü `🗑 Sil` butonuyla listeden ve yerel JSON dosyasından kalıcı olarak silme özelliği eklendi.
+
 ## v1.2.0 (22.12.2026)
 - **Fotoğraf Ekleme:** Günlük notlarına `📷 Fotoğraf Ekle` butonuyla görsel ekleme, küçük önizleme ve detay panelinde fotoğraf görüntüleme desteği eklendi.
 - **Favori Günlükler:** Seçili günlükleri `★ Favoriye Ekle / Çıkar` özelliği ve `★ Favoriler` filtreleme seçeneği eklendi.
