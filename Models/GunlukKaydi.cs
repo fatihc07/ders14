@@ -23,6 +23,10 @@ public sealed class GunlukKaydi : BaseKayit
     }
 
     public double? Sicaklik { get; set; }
+    public string? FotografYolu { get; set; }
+    public bool FavoriMi { get; set; }
+
+    public string FavoriIkonu => FavoriMi ? "★" : "☆";
 
     public string SicaklikMetni => Sicaklik.HasValue ? $"{Sicaklik.Value:0.0} °C" : "Ölçülemedi";
 
@@ -33,8 +37,12 @@ public sealed class GunlukKaydi : BaseKayit
     /// </summary>
     public override string Formatla()
     {
+        string favoriMetni = FavoriMi ? "★ Favori\n" : string.Empty;
+        string fotoMetni = string.IsNullOrWhiteSpace(FotografYolu) ? string.Empty : $"Fotoğraf: {System.IO.Path.GetFileName(FotografYolu)}\n";
         return $"[{OlusturulmaTarihi:dd.MM.yyyy HH:mm}] {Baslik}\n" +
+               favoriMetni +
                $"Konum: {Sehir} | Sıcaklık: {SicaklikMetni}\n" +
+               fotoMetni +
                $"Not:\n{Icerik}";
     }
 }

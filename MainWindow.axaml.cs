@@ -1,8 +1,15 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform.Storage;
+using Avalonia.Threading;
 using GunlukUygulamasi.Models;
 using GunlukUygulamasi.Services;
 
@@ -12,10 +19,14 @@ public partial class MainWindow : Window
 {
     private readonly IKonumVeHavaServisi _konumVeHavaServisi;
     private readonly IDepolamaServisi _depolamaServisi;
-    private readonly ObservableCollection<GunlukKaydi> _kayitlar = [];
+    private readonly List<GunlukKaydi> _tumKayitlar = [];
+    private readonly ObservableCollection<GunlukKaydi> _gorunenKayitlar = [];
+    private readonly DispatcherTimer _hatirlatmaZamanlayici;
 
     private string _guncelSehir = "Bilinmiyor";
     private double? _guncelSicaklik;
+    private string? _seciliFotografYolu;
+    private DateTime? _sonUyariTarihi;
 
     public MainWindow()
     {
@@ -24,10 +35,21 @@ public partial class MainWindow : Window
         _konumVeHavaServisi = new KonumVeHavaServisi();
         _depolamaServisi = new DosyaDepolamaServisi();
 
-        LstKayitlar.ItemsSource = _kayitlar;
+        LstKayitlar.ItemsSource = _gorunenKayitlar;
         TxtTarih.Text = $"Tarih: {DateTime.Now:dd MMMM yyyy, dddd}";
 
-        Opened += async (_, _) => await BaslangicVerileriniYukleAsync();
+        _hatirlatmaZamanlayici = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromMinutes(1)
+        };
+        _hatirlatmaZamanlayici.Tick += (_, _) => GunlukHatirlatmaKontrolEt();
+        _hatirlatmaZamanlayici.Start();
+
+        Opened += async (_, _) =>
+        {
+            await BaslangicVerileriniYukleAsync();
+            GunlukHatirlatmaKontrolEt();
+        };
     }
 
     private async Task BaslangicVerileriniYukleAsync()
@@ -37,9 +59,9 @@ public partial class MainWindow : Window
 
         await Task.WhenAll(kayitGorevi, havaGorevi);
 
-        _kayitlar.Clear();
-        foreach (var kayit in kayitGorevi.Result)
-            _kayitlar.Add(kayit);
+        _tumKayitlar.Clear();
+        _tumKayitlar.AddRange(kayitGorevi.Result);
+        ListeyiYenile();
 
         var bilgi = havaGorevi.Result;
         _guncelSehir = bilgi.Sehir;
@@ -47,6 +69,47 @@ public partial class MainWindow : Window
 
         string sicaklikMetni = _guncelSicaklik.HasValue ? $"{_guncelSicaklik.Value:0.0} °C" : "Ölçülemedi";
         TxtKonumHava.Text = $"Konum: {_guncelSehir} | Sıcaklık: {sicaklikMetni}";
+    }
+
+    private void ListeyiYenile()
+    {
+        bool sadeceFavoriler = ChkSadeceFavoriler.IsChecked == true;
+        var seciliId = (LstKayitlar.SelectedItem as GunlukKaydi)?.Id;
+
+        _gorunenKayitlar.Clear();
+        foreach (var kayit in _tumKayitlar.Where(k => !sadeceFavoriler || k.FavoriMi))
+            _gorunenKayitlar.Add(kayit);
+
+        if (seciliId.HasValue)
+            LstKayitlar.SelectedItem = _gorunenKayitlar.FirstOrDefault(k => k.Id == seciliId.Value);
+    }
+
+    private async void BtnFotografSec_Click(object? sender, RoutedEventArgs e)
+    {
+        var dosyalar = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Günün Fotoğrafını Seç",
+            AllowMultiple = false,
+            FileTypeFilter =
+            [
+                new FilePickerFileType("Resim Dosyaları")
+                {
+                    Patterns = ["*.png", "*.jpg", "*.jpeg", "*.webp"]
+                }
+            ]
+        });
+
+        if (dosyalar.Count == 0)
+            return;
+
+        _seciliFotografYolu = dosyalar[0].Path.LocalPath;
+        TxtSeciliFoto.Text = Path.GetFileName(_seciliFotografYolu);
+
+        if (File.Exists(_seciliFotografYolu))
+        {
+            ImgOnizleme.Source = new Bitmap(_seciliFotografYolu);
+            ImgOnizleme.IsVisible = true;
+        }
     }
 
     private async void BtnKaydet_Click(object? sender, RoutedEventArgs e)
@@ -65,16 +128,22 @@ public partial class MainWindow : Window
                 Baslik = TxtBaslik.Text ?? string.Empty,
                 Icerik = TxtIcerik.Text,
                 Sehir = _guncelSehir,
-                Sicaklik = _guncelSicaklik
+                Sicaklik = _guncelSicaklik,
+                FotografYolu = _seciliFotografYolu
             };
 
-            _kayitlar.Insert(0, yeniKayit);
-            await _depolamaServisi.KayitlariKaydetAsync(_kayitlar);
+            _tumKayitlar.Insert(0, yeniKayit);
+            await _depolamaServisi.KayitlariKaydetAsync(_tumKayitlar);
+            ListeyiYenile();
 
             TxtBaslik.Text = string.Empty;
             TxtIcerik.Text = string.Empty;
+            _seciliFotografYolu = null;
+            TxtSeciliFoto.Text = "Fotoğraf seçilmedi";
+            ImgOnizleme.Source = null;
+            ImgOnizleme.IsVisible = false;
             TxtDurum.Text = "Günlük kaydedildi!";
-            LstKayitlar.SelectedIndex = 0;
+            LstKayitlar.SelectedItem = yeniKayit;
         }
         finally
         {
@@ -82,16 +151,86 @@ public partial class MainWindow : Window
         }
     }
 
+    private async void BtnFavori_Click(object? sender, RoutedEventArgs e)
+    {
+        if (LstKayitlar.SelectedItem is not GunlukKaydi seciliKayit)
+            return;
+
+        seciliKayit.FavoriMi = !seciliKayit.FavoriMi;
+        await _depolamaServisi.KayitlariKaydetAsync(_tumKayitlar);
+        ListeyiYenile();
+        DetayGuncelle(seciliKayit);
+    }
+
+    private void ChkSadeceFavoriler_Changed(object? sender, RoutedEventArgs e)
+    {
+        ListeyiYenile();
+    }
+
     private void LstKayitlar_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (LstKayitlar.SelectedItem is BaseKayit seciliKayit)
+        DetayGuncelle(LstKayitlar.SelectedItem as GunlukKaydi);
+    }
+
+    private void DetayGuncelle(GunlukKaydi? seciliKayit)
+    {
+        if (seciliKayit is null)
         {
-            // Polymorphism: BaseKayit üzerinden Formatla() çağrılır
-            TxtDetay.Text = seciliKayit.Formatla();
+            TxtDetay.Text = string.Empty;
+            ImgDetay.Source = null;
+            ImgDetay.IsVisible = false;
+            BtnFavori.IsEnabled = false;
+            BtnFavori.Content = "☆ Favoriye Ekle";
+            return;
+        }
+
+        // Polymorphism: BaseKayit üzerinden Formatla() çağrılır
+        BaseKayit temelKayit = seciliKayit;
+        TxtDetay.Text = temelKayit.Formatla();
+        BtnFavori.IsEnabled = true;
+        BtnFavori.Content = seciliKayit.FavoriMi ? "★ Favoriden Çıkar" : "☆ Favoriye Ekle";
+
+        if (!string.IsNullOrWhiteSpace(seciliKayit.FotografYolu) && File.Exists(seciliKayit.FotografYolu))
+        {
+            ImgDetay.Source = new Bitmap(seciliKayit.FotografYolu);
+            ImgDetay.IsVisible = true;
         }
         else
         {
-            TxtDetay.Text = string.Empty;
+            ImgDetay.Source = null;
+            ImgDetay.IsVisible = false;
+        }
+    }
+
+    private void GunlukHatirlatmaKontrolEt()
+    {
+        var simdi = DateTime.Now;
+        if (simdi.Hour < 23 || _sonUyariTarihi?.Date == simdi.Date)
+            return;
+
+        bool bugunKayitVarMi = _tumKayitlar.Any(k => k.OlusturulmaTarihi.Date == simdi.Date);
+        if (bugunKayitVarMi)
+            return;
+
+        _sonUyariTarihi = simdi;
+        TxtDurum.Text = "Uyarı: Hala günlüğünü doldurmadın!";
+
+        try
+        {
+            if (OperatingSystem.IsMacOS())
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = "osascript",
+                    Arguments = "-e 'display notification \"Hala günlüğünü doldurmadın!\" with title \"Akıllı Günlük\"'",
+                    CreateNoWindow = true,
+                    UseShellExecute = false
+                });
+            }
+        }
+        catch
+        {
+            // Sistem bildirimi gönderilemezse uygulama içi uyarı yeterlidir
         }
     }
 }

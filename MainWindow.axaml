@@ -3,18 +3,18 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:models="clr-namespace:GunlukUygulamasi.Models"
-        mc:Ignorable="d" d:DesignWidth="820" d:DesignHeight="540"
+        mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
         x:Class="GunlukUygulamasi.MainWindow"
         Title="Akıllı Günlük Uygulaması — Dark Cloud"
         Background="#0D1117"
         Foreground="#E6EDF3"
-        Width="820" Height="540"
+        Width="900" Height="600"
         WindowStartupLocation="CenterScreen">
 
-    <Grid ColumnDefinitions="1.2*, 1*" Margin="16" ColumnSpacing="16">
+    <Grid ColumnDefinitions="1.15*, 1*" Margin="16" ColumnSpacing="16">
         <!-- Sol Panel: Yeni Günlük Girişi -->
         <Border Grid.Column="0" Background="#161B22" BorderBrush="#30363D" BorderThickness="1" CornerRadius="8" Padding="16">
-            <Grid RowDefinitions="Auto, Auto, Auto, *, Auto" RowSpacing="12">
+            <Grid RowDefinitions="Auto, Auto, Auto, *, Auto, Auto" RowSpacing="10">
                 <StackPanel Grid.Row="0" Spacing="4">
                     <Grid ColumnDefinitions="*, Auto">
                         <TextBlock Grid.Column="0" Text="Yeni Günlük Notu" FontSize="20" FontWeight="Bold" Foreground="#F0F6FC"/>
@@ -44,7 +44,24 @@
                          TextWrapping="Wrap"
                          PlaceholderText="Bugün neler oldu?"/>
 
-                <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                <!-- Fotoğraf Ekleme Alanı -->
+                <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <Button x:Name="BtnFotografSec"
+                            Content="📷 Fotoğraf Ekle"
+                            Click="BtnFotografSec_Click"
+                            Background="#21262D"
+                            Foreground="#E6EDF3"
+                            BorderBrush="#30363D"
+                            Padding="12,6"/>
+                    <TextBlock x:Name="TxtSeciliFoto"
+                               Text="Fotoğraf seçilmedi"
+                               VerticalAlignment="Center"
+                               FontSize="12"
+                               Foreground="#8B949E"/>
+                    <Image x:Name="ImgOnizleme" Width="40" Height="40" Stretch="UniformToFill" IsVisible="False"/>
+                </StackPanel>
+
+                <StackPanel Grid.Row="5" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
                     <TextBlock x:Name="TxtDurum" VerticalAlignment="Center" Foreground="#3FB950" FontSize="12"/>
                     <Button x:Name="BtnKaydet"
                             Content="Günlüğü Kaydet"
@@ -59,8 +76,15 @@
 
         <!-- Sağ Panel: Kayıtlı Günlükler -->
         <Border Grid.Column="1" Background="#161B22" BorderBrush="#30363D" BorderThickness="1" CornerRadius="8" Padding="16">
-            <Grid RowDefinitions="Auto, *, Auto, 160" RowSpacing="10">
-                <TextBlock Grid.Row="0" Text="Geçmiş Günlükler" FontSize="18" FontWeight="Bold" Foreground="#F0F6FC"/>
+            <Grid RowDefinitions="Auto, *, Auto, 200" RowSpacing="10">
+                <Grid Grid.Row="0" ColumnDefinitions="*, Auto">
+                    <TextBlock Grid.Column="0" Text="Geçmiş Günlükler" FontSize="18" FontWeight="Bold" Foreground="#F0F6FC" VerticalAlignment="Center"/>
+                    <CheckBox Grid.Column="1"
+                              x:Name="ChkSadeceFavoriler"
+                              Content="★ Favoriler"
+                              Foreground="#E3B341"
+                              IsCheckedChanged="ChkSadeceFavoriler_Changed"/>
+                </Grid>
 
                 <ListBox Grid.Row="1"
                          x:Name="LstKayitlar"
@@ -70,19 +94,37 @@
                          SelectionChanged="LstKayitlar_SelectionChanged">
                     <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="models:GunlukKaydi">
-                            <StackPanel Spacing="2" Margin="2">
-                                <TextBlock Text="{Binding Baslik}" FontWeight="SemiBold" Foreground="#E6EDF3"/>
-                                <TextBlock Text="{Binding OzetBilgi}" FontSize="11" Foreground="#8B949E"/>
-                            </StackPanel>
+                            <Grid ColumnDefinitions="Auto, *" ColumnSpacing="8" Margin="2">
+                                <TextBlock Grid.Column="0" Text="{Binding FavoriIkonu}" Foreground="#E3B341" FontSize="14" VerticalAlignment="Center"/>
+                                <StackPanel Grid.Column="1" Spacing="2">
+                                    <TextBlock Text="{Binding Baslik}" FontWeight="SemiBold" Foreground="#E6EDF3"/>
+                                    <TextBlock Text="{Binding OzetBilgi}" FontSize="11" Foreground="#8B949E"/>
+                                </StackPanel>
+                            </Grid>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
 
-                <TextBlock Grid.Row="2" Text="Seçili Günlük Detayı:" FontWeight="SemiBold" Foreground="#E6EDF3"/>
+                <Grid Grid.Row="2" ColumnDefinitions="*, Auto">
+                    <TextBlock Grid.Column="0" Text="Seçili Günlük Detayı:" FontWeight="SemiBold" Foreground="#E6EDF3" VerticalAlignment="Center"/>
+                    <Button Grid.Column="1"
+                            x:Name="BtnFavori"
+                            Content="☆ Favoriye Ekle"
+                            Click="BtnFavori_Click"
+                            IsEnabled="False"
+                            Background="#21262D"
+                            Foreground="#E3B341"
+                            BorderBrush="#30363D"
+                            Padding="10,4"
+                            FontSize="12"/>
+                </Grid>
 
                 <Border Grid.Row="3" Background="#0D1117" BorderBrush="#30363D" BorderThickness="1" CornerRadius="6" Padding="10">
                     <ScrollViewer>
-                        <TextBlock x:Name="TxtDetay" TextWrapping="Wrap" FontSize="12" Foreground="#C9D1D9"/>
+                        <StackPanel Spacing="8">
+                            <TextBlock x:Name="TxtDetay" TextWrapping="Wrap" FontSize="12" Foreground="#C9D1D9"/>
+                            <Image x:Name="ImgDetay" MaxHeight="140" Stretch="Uniform" IsVisible="False"/>
+                        </StackPanel>
                     </ScrollViewer>
                 </Border>
             </Grid>
