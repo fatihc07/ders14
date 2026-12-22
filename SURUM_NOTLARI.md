@@ -1,5 +1,8 @@
 # Sürüm Notları
 
+## v1.1.1 (22.12.2026)
+- **Dinamik Konum İyileştirmesi:** `KonumVeHavaServisi` güncellendi; birincil kaynak olarak `ipinfo.io`, yedek (fallback) kaynak olarak `ipwho.is` kullanılarak şehir ve koordinat tespiti daha doğru hale getirildi.
+
 ## v1.1.0 (22.12.2026)
 - **Dark Cloud Teması:** Uygulama arayüzü tamamen siyah/koyu (`#0D1117` ve `#161B22`) renk paletine geçirildi.
 - **Koyu Tema Bileşenleri:** Metin kutuları, geçmiş günlükler listesi, detay önizleme alanı ve kaydet butonu Dark Cloud temasına uyarlandı; üst kısma `☁ Dark Cloud` rozeti eklendi.
