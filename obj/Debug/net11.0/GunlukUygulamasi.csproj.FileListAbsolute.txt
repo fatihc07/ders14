@@ -88,3 +88,4 @@
 /Users/fc07/Desktop/ders14/obj/Debug/net11.0/GunlukUy.F92B702A.Up2Date
 /Users/fc07/Desktop/ders14/obj/Debug/net11.0/GunlukUygulamasi.genruntimeconfig.cache
 /Users/fc07/Desktop/ders14/obj/Debug/net11.0/ref/GunlukUygulamasi.dll
+/Users/fc07/Desktop/ders14/obj/Debug/net11.0/GunlukUygulamasi.sourcelink.json

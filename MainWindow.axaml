@@ -5,37 +5,52 @@
         xmlns:models="clr-namespace:GunlukUygulamasi.Models"
         mc:Ignorable="d" d:DesignWidth="820" d:DesignHeight="540"
         x:Class="GunlukUygulamasi.MainWindow"
-        Title="Akıllı Günlük Uygulaması"
+        Title="Akıllı Günlük Uygulaması — Dark Cloud"
+        Background="#0D1117"
+        Foreground="#E6EDF3"
         Width="820" Height="540"
         WindowStartupLocation="CenterScreen">
 
     <Grid ColumnDefinitions="1.2*, 1*" Margin="16" ColumnSpacing="16">
         <!-- Sol Panel: Yeni Günlük Girişi -->
-        <Border Grid.Column="0" BorderBrush="#D0D7DE" BorderThickness="1" CornerRadius="8" Padding="16">
+        <Border Grid.Column="0" Background="#161B22" BorderBrush="#30363D" BorderThickness="1" CornerRadius="8" Padding="16">
             <Grid RowDefinitions="Auto, Auto, Auto, *, Auto" RowSpacing="12">
                 <StackPanel Grid.Row="0" Spacing="4">
-                    <TextBlock Text="Yeni Günlük Notu" FontSize="20" FontWeight="Bold"/>
-                    <TextBlock x:Name="TxtTarih" FontSize="13" Foreground="#57606A"/>
-                    <TextBlock x:Name="TxtKonumHava" Text="Konum ve sıcaklık alınıyor..." FontSize="13" Foreground="#0969DA" FontWeight="SemiBold"/>
+                    <Grid ColumnDefinitions="*, Auto">
+                        <TextBlock Grid.Column="0" Text="Yeni Günlük Notu" FontSize="20" FontWeight="Bold" Foreground="#F0F6FC"/>
+                        <Border Grid.Column="1" Background="#21262D" BorderBrush="#30363D" BorderThickness="1" CornerRadius="12" Padding="10,4" VerticalAlignment="Center">
+                            <TextBlock Text="☁ Dark Cloud" FontSize="11" FontWeight="SemiBold" Foreground="#58A6FF"/>
+                        </Border>
+                    </Grid>
+                    <TextBlock x:Name="TxtTarih" FontSize="13" Foreground="#8B949E"/>
+                    <TextBlock x:Name="TxtKonumHava" Text="Konum ve sıcaklık alınıyor..." FontSize="13" Foreground="#58A6FF" FontWeight="SemiBold"/>
                 </StackPanel>
 
                 <TextBox Grid.Row="1"
                          x:Name="TxtBaslik"
+                         Background="#0D1117"
+                         Foreground="#E6EDF3"
+                         BorderBrush="#30363D"
                          PlaceholderText="Başlık (boş bırakılırsa otomatik tarih atanır)"/>
 
-                <TextBlock Grid.Row="2" Text="Günün Notu:" FontWeight="SemiBold"/>
+                <TextBlock Grid.Row="2" Text="Günün Notu:" FontWeight="SemiBold" Foreground="#E6EDF3"/>
 
                 <TextBox Grid.Row="3"
                          x:Name="TxtIcerik"
+                         Background="#0D1117"
+                         Foreground="#E6EDF3"
+                         BorderBrush="#30363D"
                          AcceptsReturn="True"
                          TextWrapping="Wrap"
                          PlaceholderText="Bugün neler oldu?"/>
 
                 <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
-                    <TextBlock x:Name="TxtDurum" VerticalAlignment="Center" Foreground="#1A7F37" FontSize="12"/>
+                    <TextBlock x:Name="TxtDurum" VerticalAlignment="Center" Foreground="#3FB950" FontSize="12"/>
                     <Button x:Name="BtnKaydet"
                             Content="Günlüğü Kaydet"
                             Click="BtnKaydet_Click"
+                            Background="#238636"
+                            Foreground="#FFFFFF"
                             Padding="16,8"
                             FontWeight="SemiBold"/>
                 </StackPanel>
@@ -43,28 +58,31 @@
         </Border>
 
         <!-- Sağ Panel: Kayıtlı Günlükler -->
-        <Border Grid.Column="1" BorderBrush="#D0D7DE" BorderThickness="1" CornerRadius="8" Padding="16">
+        <Border Grid.Column="1" Background="#161B22" BorderBrush="#30363D" BorderThickness="1" CornerRadius="8" Padding="16">
             <Grid RowDefinitions="Auto, *, Auto, 160" RowSpacing="10">
-                <TextBlock Grid.Row="0" Text="Geçmiş Günlükler" FontSize="18" FontWeight="Bold"/>
+                <TextBlock Grid.Row="0" Text="Geçmiş Günlükler" FontSize="18" FontWeight="Bold" Foreground="#F0F6FC"/>
 
                 <ListBox Grid.Row="1"
                          x:Name="LstKayitlar"
+                         Background="#0D1117"
+                         BorderBrush="#30363D"
+                         BorderThickness="1"
                          SelectionChanged="LstKayitlar_SelectionChanged">
                     <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="models:GunlukKaydi">
                             <StackPanel Spacing="2" Margin="2">
-                                <TextBlock Text="{Binding Baslik}" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding OzetBilgi}" FontSize="11" Foreground="#57606A"/>
+                                <TextBlock Text="{Binding Baslik}" FontWeight="SemiBold" Foreground="#E6EDF3"/>
+                                <TextBlock Text="{Binding OzetBilgi}" FontSize="11" Foreground="#8B949E"/>
                             </StackPanel>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
 
-                <TextBlock Grid.Row="2" Text="Seçili Günlük Detayı:" FontWeight="SemiBold"/>
+                <TextBlock Grid.Row="2" Text="Seçili Günlük Detayı:" FontWeight="SemiBold" Foreground="#E6EDF3"/>
 
-                <Border Grid.Row="3" Background="#F6F8FA" CornerRadius="6" Padding="10">
+                <Border Grid.Row="3" Background="#0D1117" BorderBrush="#30363D" BorderThickness="1" CornerRadius="6" Padding="10">
                     <ScrollViewer>
-                        <TextBlock x:Name="TxtDetay" TextWrapping="Wrap" FontSize="12"/>
+                        <TextBlock x:Name="TxtDetay" TextWrapping="Wrap" FontSize="12" Foreground="#C9D1D9"/>
                     </ScrollViewer>
                 </Border>
             </Grid>
