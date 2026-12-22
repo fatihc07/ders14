@@ -202,6 +202,21 @@ public partial class MainWindow : Window
         TxtDetay.FontSize = boyut;
     }
 
+    private void ArkaPlan_Changed(object? sender, SelectionChangedEventArgs e)
+    {
+        string? secim = (CmbArkaPlan.SelectedItem as ComboBoxItem)?.Content?.ToString();
+        string hex = secim switch
+        {
+            "Gece Mavisi" => "#0B192C",
+            "Zümrüt Koyu" => "#0B1F17",
+            "Bordo Koyu" => "#1F0D14",
+            "Açık Tema" => "#F6F8FA",
+            _ => "#0D1117"
+        };
+
+        Background = Avalonia.Media.Brush.Parse(hex);
+    }
+
     private void LstKayitlar_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         DetayGuncelle(LstKayitlar.SelectedItem as GunlukKaydi);
