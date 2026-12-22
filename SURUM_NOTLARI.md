@@ -1,5 +1,8 @@
 # Sürüm Notları
 
+## v1.3.1 (22.12.2026)
+- **Yazı Fontu ve Boyutu Ayarı:** Hem Avalonia masaüstü uygulamasında hem de GitHub Pages web formunda (`docs/index.html`) yazı tipi (`Varsayılan`, `Monospace`, `Serif`, `Sans-Serif`) ve yazı boyutu (`12`–`22`) seçimi eklendi.
+
 ## v1.3.0 (22.12.2026)
 - **GitHub Pages Web Formu (`docs/index.html`):** C# Avalonia uygulamasının tüm özelliklerini (Dark Cloud tema, otomatik tarih, dinamik konum & sıcaklık, fotoğraf ekleme, favoriler, silme, 23:00 hatırlatma uyarısı) tarayıcıda çalıştıran statik web sürümü eklendi.
 - **Yayınlama Scripti (`pages_yayinla.sh`):** Web sürümünü tek komutla GitHub'a gönderen script eklendi.

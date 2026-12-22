@@ -33,7 +33,39 @@
                          BorderBrush="#30363D"
                          PlaceholderText="Başlık (boş bırakılırsa otomatik tarih atanır)"/>
 
-                <TextBlock Grid.Row="2" Text="Günün Notu:" FontWeight="SemiBold" Foreground="#E6EDF3"/>
+                <Grid Grid.Row="2" ColumnDefinitions="*, Auto, Auto" ColumnSpacing="8">
+                    <TextBlock Grid.Column="0" Text="Günün Notu:" FontWeight="SemiBold" Foreground="#E6EDF3" VerticalAlignment="Center"/>
+                    <ComboBox Grid.Column="1"
+                              x:Name="CmbFontTuru"
+                              SelectedIndex="0"
+                              SelectionChanged="FontAyari_Changed"
+                              Background="#0D1117"
+                              Foreground="#E6EDF3"
+                              BorderBrush="#30363D"
+                              FontSize="12"
+                              Width="120">
+                        <ComboBoxItem Content="Varsayılan"/>
+                        <ComboBoxItem Content="Monospace"/>
+                        <ComboBoxItem Content="Serif"/>
+                        <ComboBoxItem Content="Sans-Serif"/>
+                    </ComboBox>
+                    <ComboBox Grid.Column="2"
+                              x:Name="CmbFontBoyutu"
+                              SelectedIndex="1"
+                              SelectionChanged="FontAyari_Changed"
+                              Background="#0D1117"
+                              Foreground="#E6EDF3"
+                              BorderBrush="#30363D"
+                              FontSize="12"
+                              Width="70">
+                        <ComboBoxItem Content="12"/>
+                        <ComboBoxItem Content="14"/>
+                        <ComboBoxItem Content="16"/>
+                        <ComboBoxItem Content="18"/>
+                        <ComboBoxItem Content="20"/>
+                        <ComboBoxItem Content="22"/>
+                    </ComboBox>
+                </Grid>
 
                 <TextBox Grid.Row="3"
                          x:Name="TxtIcerik"
@@ -105,7 +137,7 @@
                     </ListBox.ItemTemplate>
                 </ListBox>
 
-                <Grid Grid.Row="2" ColumnDefinitions="*, Auto">
+                <Grid Grid.Row="2" ColumnDefinitions="*, Auto, Auto" ColumnSpacing="6">
                     <TextBlock Grid.Column="0" Text="Seçili Günlük Detayı:" FontWeight="SemiBold" Foreground="#E6EDF3" VerticalAlignment="Center"/>
                     <Button Grid.Column="1"
                             x:Name="BtnFavori"
@@ -114,6 +146,16 @@
                             IsEnabled="False"
                             Background="#21262D"
                             Foreground="#E3B341"
+                            BorderBrush="#30363D"
+                            Padding="10,4"
+                            FontSize="12"/>
+                    <Button Grid.Column="2"
+                            x:Name="BtnSil"
+                            Content="🗑 Sil"
+                            Click="BtnSil_Click"
+                            IsEnabled="False"
+                            Background="#21262D"
+                            Foreground="#F85149"
                             BorderBrush="#30363D"
                             Padding="10,4"
                             FontSize="12"/>

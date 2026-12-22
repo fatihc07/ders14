@@ -40,7 +40,7 @@ public partial class MainWindow : Window
 
         _hatirlatmaZamanlayici = new DispatcherTimer
         {
-            Interval = TimeSpan.FromMinutes(1)
+            Interval = TimeSpan.FromSeconds(15)
         };
         _hatirlatmaZamanlayici.Tick += (_, _) => GunlukHatirlatmaKontrolEt();
         _hatirlatmaZamanlayici.Start();
@@ -162,9 +162,44 @@ public partial class MainWindow : Window
         DetayGuncelle(seciliKayit);
     }
 
+    private async void BtnSil_Click(object? sender, RoutedEventArgs e)
+    {
+        if (LstKayitlar.SelectedItem is not GunlukKaydi seciliKayit)
+            return;
+
+        _tumKayitlar.Remove(seciliKayit);
+        await _depolamaServisi.KayitlariKaydetAsync(_tumKayitlar);
+        ListeyiYenile();
+        DetayGuncelle(null);
+        TxtDurum.Text = "Günlük silindi.";
+    }
+
     private void ChkSadeceFavoriler_Changed(object? sender, RoutedEventArgs e)
     {
         ListeyiYenile();
+    }
+
+    private void FontAyari_Changed(object? sender, SelectionChangedEventArgs e)
+    {
+        if (TxtIcerik is null || TxtDetay is null)
+            return;
+
+        string? tur = (CmbFontTuru.SelectedItem as ComboBoxItem)?.Content?.ToString();
+        var fontFamily = tur switch
+        {
+            "Monospace" => new Avalonia.Media.FontFamily("Menlo, Consolas, monospace"),
+            "Serif" => new Avalonia.Media.FontFamily("Georgia, Times New Roman, serif"),
+            "Sans-Serif" => new Avalonia.Media.FontFamily("Helvetica, Arial, sans-serif"),
+            _ => Avalonia.Media.FontFamily.Default
+        };
+
+        string? boyutStr = (CmbFontBoyutu.SelectedItem as ComboBoxItem)?.Content?.ToString();
+        double boyut = double.TryParse(boyutStr, out double b) ? b : 14;
+
+        TxtIcerik.FontFamily = fontFamily;
+        TxtIcerik.FontSize = boyut;
+        TxtDetay.FontFamily = fontFamily;
+        TxtDetay.FontSize = boyut;
     }
 
     private void LstKayitlar_SelectionChanged(object? sender, SelectionChangedEventArgs e)
@@ -181,6 +216,7 @@ public partial class MainWindow : Window
             ImgDetay.IsVisible = false;
             BtnFavori.IsEnabled = false;
             BtnFavori.Content = "☆ Favoriye Ekle";
+            BtnSil.IsEnabled = false;
             return;
         }
 
@@ -189,6 +225,7 @@ public partial class MainWindow : Window
         TxtDetay.Text = temelKayit.Formatla();
         BtnFavori.IsEnabled = true;
         BtnFavori.Content = seciliKayit.FavoriMi ? "★ Favoriden Çıkar" : "☆ Favoriye Ekle";
+        BtnSil.IsEnabled = true;
 
         if (!string.IsNullOrWhiteSpace(seciliKayit.FotografYolu) && File.Exists(seciliKayit.FotografYolu))
         {
@@ -205,7 +242,7 @@ public partial class MainWindow : Window
     private void GunlukHatirlatmaKontrolEt()
     {
         var simdi = DateTime.Now;
-        if (simdi.Hour < 23 || _sonUyariTarihi?.Date == simdi.Date)
+        if (simdi.TimeOfDay < new TimeSpan(12, 50, 0) || _sonUyariTarihi?.Date == simdi.Date)
             return;
 
         bool bugunKayitVarMi = _tumKayitlar.Any(k => k.OlusturulmaTarihi.Date == simdi.Date);
@@ -219,13 +256,15 @@ public partial class MainWindow : Window
         {
             if (OperatingSystem.IsMacOS())
             {
-                Process.Start(new ProcessStartInfo
+                var psi = new ProcessStartInfo
                 {
                     FileName = "osascript",
-                    Arguments = "-e 'display notification \"Hala günlüğünü doldurmadın!\" with title \"Akıllı Günlük\"'",
                     CreateNoWindow = true,
                     UseShellExecute = false
-                });
+                };
+                psi.ArgumentList.Add("-e");
+                psi.ArgumentList.Add("display notification \"Hala günlüğünü doldurmadın!\" with title \"Akıllı Günlük\"");
+                Process.Start(psi);
             }
         }
         catch
